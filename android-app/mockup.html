@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#173e58">
+    <title>AWS Bill Pad · Android mockup</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --navy: #173e58;
+            --teal: #087c78;
+            --teal-bright: #0b9b94;
+            --ink: #203f56;
+            --muted: #71818d;
+            --line: #e5eaf0;
+            --surface: #fff;
+            --page: #f3f5f8;
+            --gold: #cf8b00;
+            --red: #d65050;
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            background: #e8edf1;
+        }
+        button, input, select { font: inherit; }
+        button { cursor: pointer; }
+        .stage {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: minmax(210px, 280px) 390px minmax(200px, 280px);
+            justify-content: center;
+            align-items: center;
+            gap: 34px;
+            padding: 32px;
+        }
+        .intro, .screen-notes { align-self: center; }
+        .intro-kicker {
+            color: var(--teal);
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: .15em;
+        }
+        .intro h1 { margin: 10px 0; font-size: 31px; line-height: 1.12; }
+        .intro p, .screen-notes p { color: #647584; font-size: 14px; line-height: 1.65; }
+        .feature-list { display: grid; gap: 9px; margin-top: 21px; }
+        .feature {
+            border: 1px solid #dfe6eb;
+            border-radius: 12px;
+            padding: 10px 12px;
+            background: #ffffffa8;
+            color: #476072;
+            font-size: 12px;
+        }
+        .phone {
+            position: relative;
+            width: 390px;
+            height: min(844px, calc(100vh - 48px));
+            min-height: 650px;
+            overflow: hidden;
+            border: 8px solid #15222d;
+            border-radius: 38px;
+            background: var(--page);
+            box-shadow: 0 25px 70px #152b3b38, 0 3px 10px #152b3b22;
+        }
+        .phone::before {
+            position: absolute;
+            z-index: 20;
+            top: 7px;
+            left: 50%;
+            width: 84px;
+            height: 18px;
+            transform: translateX(-50%);
+            border-radius: 0 0 14px 14px;
+            background: #15222d;
+            content: "";
+        }
+        .status-bar {
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 18px;
+            color: #fff;
+            background: var(--navy);
+            font-size: 10px;
+            font-weight: 700;
+        }
+        .status-icons { letter-spacing: 3px; }
+        .app-header {
+            min-height: 62px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 13px;
+            color: white;
+            background: linear-gradient(110deg, var(--navy), #176b77, var(--teal-bright));
+        }
+        .icon-button {
+            width: 37px;
+            height: 37px;
+            flex: 0 0 37px;
+            display: grid;
+            place-items: center;
+            border: 0;
+            border-radius: 12px;
+            color: inherit;
+            background: #ffffff1b;
+            font-size: 19px;
+        }
+        .brand-logo { width: 68px; height: 24px; flex: 0 0 68px; display: block; object-fit: contain; }
+        .brand-copy { min-width: 0; flex: 1; }
+        .brand-copy strong { display: block; font-size: 13px; }
+        .brand-copy small { display: block; margin-top: 2px; color: #d3ebec; font-size: 9px; }
+        .currency { font-size: 10px; font-weight: 800; white-space: nowrap; }
+        .app-content {
+            height: calc(100% - 122px);
+            overflow: auto;
+            padding: 12px 14px 22px;
+            scrollbar-width: thin;
+        }
+        .bottom-bar {
+            position: absolute;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            height: 30px;
+            display: grid;
+            place-items: center;
+            background: var(--page);
+        }
+        .bottom-bar::after { width: 108px; height: 4px; border-radius: 5px; background: #253947; content: ""; }
+        .page-kicker { margin: 2px 3px 5px; color: var(--teal); font-size: 9px; font-weight: 800; letter-spacing: .15em; }
+        .page-heading { margin: 0 3px 11px; font-size: 22px; line-height: 1.2; }
+        .subheading { margin: 3px 3px 12px; color: var(--muted); font-size: 11px; line-height: 1.5; }
+        .card {
+            margin-bottom: 11px;
+            border: 1px solid var(--line);
+            border-radius: 15px;
+            padding: 14px;
+            background: var(--surface);
+            box-shadow: 0 3px 10px #203f5608;
+        }
+        .primary, .secondary, .danger, .text-button {
+            min-height: 42px;
+            border: 0;
+            border-radius: 11px;
+            padding: 0 14px;
+            font-size: 12px;
+            font-weight: 750;
+        }
+        .primary { color: white; background: var(--teal); }
+        .primary:hover { background: #066b68; }
+        .secondary { border: 1px solid #d7e0e7; color: var(--ink); background: white; }
+        .danger { color: #a53b3b; background: #fff0ef; }
+        .wide { width: 100%; }
+        .action-row { display: flex; gap: 8px; }
+        .action-row > * { flex: 1; }
+        .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+        .summary-card {
+            min-height: 82px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            padding: 11px;
+            background: white;
+        }
+        .summary-card .summary-label { color: var(--muted); font-size: 10px; }
+        .summary-card strong { display: block; margin-top: 7px; color: var(--ink); font-size: 18px; }
+        .summary-card .summary-sub { display: block; margin-top: 3px; color: var(--muted); font-size: 9px; }
+        .summary-card.teal strong { color: var(--teal); }
+        .section-heading { display: flex; align-items: center; justify-content: space-between; margin: 13px 3px 8px; }
+        .section-heading strong { font-size: 13px; }
+        .section-heading span { color: var(--muted); font-size: 10px; }
+        .field { display: grid; gap: 6px; margin: 9px 0; }
+        .field > span { color: #586d7d; font-size: 10px; font-weight: 700; }
+        .field input, .field select {
+            width: 100%;
+            height: 40px;
+            border: 1px solid #dce4ea;
+            border-radius: 9px;
+            outline: 0;
+            padding: 0 10px;
+            color: var(--ink);
+            background: white;
+            font-size: 12px;
+        }
+        .field input:focus, .field select:focus { border-color: #57aaa4; box-shadow: 0 0 0 3px #087c781c; }
+        .filter-dates { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .filter-actions { display: flex; gap: 8px; margin-top: 8px; }
+        .filter-actions button { min-height: 38px; }
+        .document-card { padding: 13px; }
+        .document-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+        .document-number { color: var(--teal); font-size: 13px; font-weight: 800; }
+        .document-date { color: var(--muted); font-size: 10px; }
+        .document-name { margin-top: 7px; color: #294354; font-size: 12px; font-weight: 700; }
+        .document-meta { display: flex; justify-content: space-between; gap: 10px; margin-top: 7px; color: var(--muted); font-size: 10px; }
+        .document-meta strong { color: var(--ink); font-size: 12px; }
+        .document-actions { display: flex; gap: 6px; margin-top: 11px; }
+        .document-actions button { min-height: 31px; flex: 1; border: 1px solid #e1e8ed; border-radius: 8px; color: #466070; background: white; font-size: 10px; font-weight: 700; }
+        .document-actions button:hover, .secondary:hover { border-color: #9abbb8; background: #f5fbfa; }
+        .empty-state { padding: 22px 10px; color: var(--muted); text-align: center; font-size: 12px; }
+        .item-card { position: relative; padding: 12px; }
+        .item-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; color: var(--teal); font-size: 10px; font-weight: 800; }
+        .remove-row { width: 26px; height: 26px; border: 0; border-radius: 50%; color: #b44848; background: #fff0ef; font-size: 16px; }
+        .item-grid { display: grid; grid-template-columns: 1.2fr .8fr; gap: 4px 8px; }
+        .item-card .field { margin: 5px 0; }
+        .item-card .field input, .item-card .field select { height: 36px; }
+        .line-total { display: flex; justify-content: space-between; align-items: center; margin-top: 7px; border-radius: 8px; padding: 9px 10px; color: #42636f; background: #e8f5f3; font-size: 11px; }
+        .totals { display: grid; gap: 10px; }
+        .total-line { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
+        .total-line strong { color: var(--ink); }
+        .grand-total { border-top: 1px solid var(--line); padding-top: 11px; color: var(--ink); font-size: 14px; font-weight: 800; }
+        .amount-words { margin-top: 10px; border-radius: 9px; padding: 10px; color: #657887; background: #f5f8fa; font-size: 10px; line-height: 1.5; }
+        .amount-words strong { display: block; margin-top: 3px; color: var(--ink); }
+        .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+        .toolbar button { min-height: 35px; }
+        .document-preview {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 612 / 749;
+            overflow: hidden;
+            border: 0;
+            border-radius: 0;
+            padding: 0;
+            background: #fff;
+            box-shadow: 0 4px 12px #203f5610;
+            container-type: inline-size;
+        }
+        .document-preview > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+        .preview-mask, .preview-field { position: absolute; white-space: nowrap; line-height: 1; }
+        .preview-mask { z-index: 1; background: #fff; }
+        .preview-field { z-index: 2; overflow: hidden; color: #171717; font-family: Arial, sans-serif; font-size: 1.6cqw; font-weight: 400; }
+        .preview-number { top: 15.75%; left: 11.76%; width: 24.5%; font-size: 1.8cqw; }
+        .preview-type { top: 1.73%; left: 43.6%; width: 14.7%; height: 2%; border-radius: 6px; padding-top: .2%; color: #fff; background: #6879ae; font-size: 1.6cqw; font-weight: 700; text-align: center; }
+        .preview-date-part { top: 16.55%; font-size: 1.5cqw; text-align: center; }
+        .preview-date-day { left: 75.8%; width: 6.7%; }
+        .preview-date-month { left: 82.5%; width: 6.2%; }
+        .preview-date-year { left: 88.7%; width: 7.8%; }
+        .preview-customer { top: 19.49%; left: 12.25%; width: 84.3%; }
+        .preview-customer-address { top: 22.83%; left: 12.25%; width: 84.3%; }
+        .preview-item-description { left: 8.66%; width: 52.8%; }
+        .preview-item-quantity { left: 61.76%; width: 8.33%; text-align: center; }
+        .preview-item-price { left: 70.9%; width: 10.45%; text-align: center; }
+        .preview-item-total { left: 81.86%; width: 14.38%; text-align: center; }
+        .preview-total { top: 89.59%; left: 81.86%; width: 14.38%; text-align: center; }
+        .preview-words { top: 91.1%; left: 14.1%; width: 79.9%; font-size: 1.5cqw; }
+        .login-wrap { min-height: 100%; display: grid; place-items: center; }
+        .login-card { width: 100%; padding: 22px; }
+        .login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+        .login-brand .brand-logo { width: 86px; height: 28px; flex-basis: 86px; }
+        .login-brand strong { display: block; font-size: 15px; }
+        .login-brand small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+        .drawer-scrim { position: absolute; z-index: 10; inset: 30px 0 30px; background: #0b2031a3; }
+        .drawer {
+            position: absolute;
+            z-index: 11;
+            inset: 30px auto 30px 0;
+            width: min(310px, 86%);
+            overflow: auto;
+            border-radius: 0 17px 17px 0;
+            padding: 18px 15px;
+            background: white;
+            box-shadow: 12px 0 30px #152b3b30;
+        }
+        .drawer-brand { display: flex; align-items: center; gap: 11px; padding: 4px 4px 16px; border-bottom: 1px solid var(--line); }
+        .drawer-brand strong { display: block; font-size: 15px; }
+        .drawer-brand small { display: block; margin-top: 3px; color: var(--muted); font-size: 10px; }
+        .drawer-label { margin: 19px 6px 7px; color: var(--muted); font-size: 9px; font-weight: 800; letter-spacing: .13em; }
+        .drawer-link { width: 100%; display: flex; align-items: center; gap: 11px; border: 0; border-radius: 10px; padding: 12px 10px; color: #486171; background: white; text-align: left; font-size: 12px; font-weight: 700; }
+        .drawer-link.active { color: var(--teal); background: #e9f6f5; }
+        .drawer-icon { width: 22px; text-align: center; font-size: 16px; }
+        .toast {
+            position: absolute;
+            z-index: 30;
+            right: 15px;
+            bottom: 45px;
+            left: 15px;
+            border-radius: 10px;
+            padding: 12px;
+            color: white;
+            background: #263d4c;
+            box-shadow: 0 8px 20px #0003;
+            text-align: center;
+            font-size: 11px;
+        }
+        .notes-title { margin: 0; font-size: 15px; }
+        .notes-box { margin-top: 16px; border: 1px solid #dfe6eb; border-radius: 14px; padding: 14px; background: #ffffffad; }
+        .notes-box strong { font-size: 11px; }
+        .notes-box p { margin-bottom: 0; font-size: 12px; }
+        .demo-label { display: inline-block; margin-top: 11px; border-radius: 20px; padding: 5px 9px; color: #7b5b13; background: #fff1c8; font-size: 9px; font-weight: 800; letter-spacing: .08em; }
+        @media (max-width: 900px) {
+            .stage { grid-template-columns: 390px; padding: 16px; }
+            .intro, .screen-notes { display: none; }
+            .phone { height: min(900px, calc(100vh - 32px)); }
+        }
+        @media (max-width: 430px) {
+            body { background: var(--page); }
+            .stage { display: block; min-height: 100dvh; padding: 0; }
+            .phone { width: 100%; height: 100dvh; min-height: 580px; border: 0; border-radius: 0; box-shadow: none; }
+            .phone::before { top: 0; }
+            .app-content { height: calc(100% - 122px); }
+        }
+    </style>
+</head>
+<body>
+<div class="stage">
+    <aside class="intro">
+        <div class="intro-kicker">ANDROID APP · INTERACTIVE MOCKUP</div>
+        <h1>AWS<br>Bill Pad</h1>
+        <p>A clickable preview of the mobile app’s main screens and everyday document flow.</p>
+        <span class="demo-label">DEMO DATA ONLY</span>
+        <div class="feature-list">
+            <div class="feature">Bills, delivery challans &amp; price quotations</div>
+            <div class="feature">Customer details, Brand/Origin &amp; unit selector</div>
+            <div class="feature">Document lists, search &amp; date filters</div>
+            <div class="feature">Edit, delete, preview, print &amp; PDF actions</div>
+        </div>
+    </aside>
+
+    <main class="phone" aria-label="AWS Bill Pad Android app mockup">
+        <div class="status-bar"><span>9:41</span><span class="status-icons">● ▰ ▮</span></div>
+        <header class="app-header" id="appHeader"></header>
+        <section class="app-content" id="appContent"></section>
+        <div class="bottom-bar" aria-hidden="true"></div>
+        <div id="overlay"></div>
+        <div id="toast" hidden></div>
+    </main>
+
+    <aside class="screen-notes">
+        <h2 class="notes-title">Prototype controls</h2>
+        <div class="notes-box">
+            <strong>Try the flow</strong>
+            <p>Open the menu, switch document type, search or filter, edit a document, add product rows, and preview or save a document.</p>
+        </div>
+        <div class="notes-box">
+            <strong>Brand treatment</strong>
+            <p>The AWS stationery and logo are shared with the web app. Signature artwork is intentionally blank until supplied.</p>
+        </div>
+        <div class="notes-box">
+            <strong>Prototype only</strong>
+            <p>This HTML preview does not write to the Android or web SQLite databases. The native app remains a separate, local-data app.</p>
+        </div>
+    </aside>
+</div>
+<script>
+(() => {
+    const appHeader = document.getElementById("appHeader");
+    const appContent = document.getElementById("appContent");
+    const overlay = document.getElementById("overlay");
+    const toastBox = document.getElementById("toast");
+    const today = new Date().toISOString().slice(0, 10);
+    const companyName = "A.W Sewing Center";
+    const projectName = "AWS Bill Pad";
+    const pageHeight = 749;
+    const rowsPerPage = 25;
+    const rowStart = 212.7;
+    const rowHeight = 18.36;
+    const logo = `<img class="brand-logo" src="../assets/business-logo-supplied.png" alt="AWS logo">`;
+    let activeType = "bill";
+    let screen = "list";
+    let selectedId = null;
+    let drawerOpen = false;
+    let challanPreview = false;
+    let toastTimer;
+    let nextId = 3;
+    let filters = { search: "", from: "", to: "" };
+    const documents = [
+        {
+            id: 2, type: "quotation", number: "1201", date: today, customer: "Demo Tailors",
+            address: "Jamgora, Ashulia", indent: "", po: "PO-204", items: [
+                { description: "Sewing machine belt", brand: "Nylon", quantity: 4, unit: "Pcs", price: 180 }
+            ]
+        },
+        {
+            id: 1, type: "bill", number: "10001", date: today, customer: "Sample Garments",
+            address: "Savar, Dhaka", indent: "IND-337", po: "PO-216", items: [
+                { description: "Machine needle", brand: "DBx1", quantity: 10, unit: "Pcs", price: 45 },
+                { description: "Presser foot", brand: "Universal", quantity: 2, unit: "Set", price: 250 }
+            ]
+        }
+    ];
+    const currency = value => "৳ " + Number(value || 0).toLocaleString("en-BD", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const amountText = value => Number(value || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    const documentType = () => selectedId ? (findDocument(selectedId)?.type || activeType) : activeType;
+    const findDocument = id => documents.find(document => document.id === Number(id));
+    const total = document => (document?.items || []).reduce((sum, item) => sum + Math.round(item.quantity * item.price * 100) / 100, 0);
+    const esc = value => String(value ?? "").replace(/[&<>"']/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char]));
+    const dateLabel = value => value ? new Date(value + "T12:00:00").toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }) : "";
+    const printDate = value => value ? `${value.slice(8, 10)}/${value.slice(5, 7)}/${value.slice(0, 4)}` : "";
+    function amountWords(value) {
+        const ones = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"];
+        const tens = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
+        const small = number => {
+            let result = "";
+            if (number >= 100) { result = `${ones[Math.floor(number / 100)]} Hundred`; number %= 100; }
+            if (number >= 20) { result += `${result ? " & " : ""}${tens[Math.floor(number / 10)]}`; number %= 10; }
+            if (number > 0) result += `${result ? " " : ""}${ones[number]}`;
+            return result;
+        };
+        const totalPaisa = Math.round(Number(value || 0) * 100);
+        const taka = Math.floor(totalPaisa / 100);
+        const paisa = totalPaisa % 100;
+        if (taka === 0 && paisa === 0) return "Zero Taka Only";
+        let remainder = taka;
+        const groups = [];
+        for (const [size, label] of [[10000000, "Crore"], [100000, "Lac"], [1000, "Thousand"]]) {
+            const group = Math.floor(remainder / size);
+            remainder %= size;
+            if (group > 0) groups.push(`${small(group)} ${label}`);
+        }
+        let words = groups.join(" ");
+        if (remainder > 0) words += `${words ? " & " : ""}${small(remainder)}`;
+        words += " Taka";
+        if (paisa > 0) words += ` & ${small(paisa)} Paisa`;
+        return `${words} Only`;
+    }
+    function showToast(message) {
+        toastBox.innerHTML = `<div class="toast">${esc(message)}</div>`;
+        toastBox.hidden = false;
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toastBox.hidden = true; }, 2100);
+    }
+    function headerMarkup() {
+        const title = screen === "login" ? "Account access" :
+            screen === "editor" ? (selectedId ? "Edit document" : "New document") :
+            screen === "detail" ? "Document details" :
+            screen === "preview" ? "Document preview" :
+            companyName;
+        const showBack = ["editor", "detail", "preview"].includes(screen);
+        return `${showBack
+            ? `<button class="icon-button" data-action="back" aria-label="Go back">‹</button>`
+            : screen === "login"
+                ? `<span class="icon-button" aria-hidden="true">●</span>`
+                : `<button class="icon-button" data-action="drawer" aria-label="Open menu">☰</button>`}
+            ${screen === "login" ? "" : logo}
+            <div class="brand-copy"><strong>${esc(title)}</strong><small>${screen === "login" ? esc(projectName) : "Bill &amp; quotation manager"}</small></div>
+            ${screen === "login" ? "" : `<span class="currency">৳ BDT</span>`}`;
+    }
+    function setHeader() { appHeader.innerHTML = headerMarkup(); }
+    function render() {
+        setHeader();
+        if (screen === "login") renderLogin();
+        else if (screen === "editor") renderEditor();
+        else if (screen === "detail") renderDetail();
+        else if (screen === "preview") renderPreview();
+        else renderList();
+        renderDrawer();
+        appContent.scrollTop = 0;
+    }
+    function renderLogin() {
+        appContent.innerHTML = `<div class="login-wrap"><div class="card login-card">
+            <div class="login-brand">${logo}<div><strong>${esc(projectName)}</strong><small>${esc(companyName)}</small></div></div>
+            <div class="page-kicker">WELCOME BACK</div><h1 class="page-heading">Sign in</h1>
+            <p class="subheading">Sign in to manage bills, challans and price quotations.</p>
+            <label class="field"><span>Username</span><input id="loginName" autocomplete="username" placeholder="Enter username"></label>
+            <label class="field"><span>Password</span><input id="loginPassword" type="password" inputmode="numeric" maxlength="6" placeholder="6-digit password"></label>
+            <button class="primary wide" data-action="login">Sign in</button>
+            <p class="subheading" style="margin:12px 0 0">First time here? Create the owner account to get started.</p>
+        </div></div>`;
+    }
+    function renderList() {
+        const quotation = activeType === "quotation";
+        const typeLabel = quotation ? "Price Quotations" : "Bills & Challans";
+        const matches = documents.filter(document => {
+            if (document.type !== activeType) return false;
+            const query = filters.search.trim().toLowerCase();
+            if (query && !document.customer.toLowerCase().includes(query) && !document.number.toLowerCase().includes(query)) return false;
+            if (filters.from && document.date < filters.from) return false;
+            if (filters.to && document.date > filters.to) return false;
+            return true;
+        });
+        const count = documents.filter(document => document.type === activeType).length;
+        const sum = documents.filter(document => document.type === activeType).reduce((value, document) => value + total(document), 0);
+        appContent.innerHTML = `<div class="page-kicker">SALES &amp; ACCOUNTS</div>
+            <h1 class="page-heading">${typeLabel}</h1>
+            <button class="primary wide" data-action="new">＋ &nbsp;New ${quotation ? "price quotation" : "bill / challan"}</button>
+            <div class="summary-grid" style="margin-top:11px">
+                <div class="summary-card teal"><span class="summary-label">Saved ${quotation ? "quotations" : "bills"}</span><strong>${count}</strong><span class="summary-sub">On this device</span></div>
+                <div class="summary-card"><span class="summary-label">Total document value</span><strong style="font-size:15px">${currency(sum)}</strong><span class="summary-sub">No discount applied</span></div>
+            </div>
+            <div class="section-heading"><strong>Find a document</strong><span>Search &amp; date range</span></div>
+            <section class="card">
+                <label class="field"><span>Customer or document number</span><input id="searchInput" type="search" value="${esc(filters.search)}" placeholder="Type a name or number"></label>
+                <div class="filter-dates">
+                    <label class="field"><span>From</span><input id="fromDate" type="date" value="${esc(filters.from)}"></label>
+                    <label class="field"><span>To</span><input id="toDate" type="date" value="${esc(filters.to)}"></label>
+                </div>
+                <div class="filter-actions"><button class="primary" data-action="filter">⌕ &nbsp;Filter</button><button class="secondary" data-action="reset">Reset</button></div>
+            </section>
+            <div class="section-heading"><strong>Saved ${quotation ? "quotations" : "bills"}</strong><span>${matches.length} shown</span></div>
+            ${matches.length ? matches.map(documentCard).join("") : `<section class="card empty-state">No matching ${quotation ? "quotations" : "bills"} found.<br><br>Create a new document to get started.</section>`}`;
+    }
+    function documentCard(document) {
+        return `<article class="card document-card">
+            <div class="document-top"><span class="document-number">${document.type === "quotation" ? "Quote" : "Bill"} #${esc(document.number)}</span><span class="document-date">${dateLabel(document.date)}</span></div>
+            <div class="document-name">${esc(document.customer)}</div>
+            <div class="document-meta"><span>${document.indent ? "Indent: " + esc(document.indent) : "—"}</span><strong>${currency(total(document))}</strong></div>
+            <div class="document-actions">
+                <button data-action="view" data-id="${document.id}">View</button>
+                <button data-action="edit" data-id="${document.id}">Edit</button>
+                <button data-action="print" data-id="${document.id}">Print</button>
+                <button data-action="pdf" data-id="${document.id}">PDF</button>
+            </div>
+        </article>`;
+    }
+    function renderEditor() {
+        const existing = selectedId ? findDocument(selectedId) : null;
+        const quotation = activeType === "quotation";
+        const document = existing || {
+            type: activeType,
+            number: "",
+            date: today,
+            customer: "",
+            address: "",
+            indent: "",
+            po: "",
+            items: [{ description: "", brand: "", quantity: "", unit: "Pcs", price: "" }]
+        };
+        const items = document.items.length ? document.items : [{ description: "", brand: "", quantity: "", unit: "Pcs", price: "" }];
+        appContent.innerHTML = `<div class="toolbar"><div><div class="page-kicker">${existing ? "UPDATE SAVED DOCUMENT" : "NEW DOCUMENT"}</div><h1 class="page-heading" style="margin-bottom:0">${existing ? "Edit" : "Create"} ${quotation ? "price quotation" : "bill / challan"}</h1></div><button class="secondary" data-action="back">Cancel</button></div>
+            <section class="card">
+                <div class="section-heading" style="margin-top:0"><strong>Customer details</strong><span>Required fields *</span></div>
+                <label class="field"><span>Customer / business name *</span><input id="customer" list="customerOptions" maxlength="150" value="${esc(document.customer)}" placeholder="Enter or select a customer"></label>
+                <datalist id="customerOptions">${[...new Set(documents.map(entry => entry.customer))].map(name => `<option value="${esc(name)}">`).join("")}</datalist>
+                <div class="filter-dates">
+                    <label class="field"><span>${quotation ? "Quotation" : "Bill / challan"} number</span><input id="docNumber" maxlength="20" value="${esc(document.number)}" placeholder="Optional document number"></label>
+                    <label class="field"><span>Date *</span><input id="docDate" type="date" value="${esc(document.date)}"></label>
+                </div>
+                <div class="filter-dates">
+                    <label class="field"><span>Indent number</span><input id="indent" maxlength="80" value="${esc(document.indent || "")}" placeholder="Optional"></label>
+                    <label class="field"><span>PO number</span><input id="po" maxlength="80" value="${esc(document.po || "")}" placeholder="Optional"></label>
+                </div>
+                <label class="field"><span>Address</span><input id="address" maxlength="255" value="${esc(document.address || "")}" placeholder="Customer address"></label>
+            </section>
+            <div class="section-heading"><strong>${quotation ? "Quotation lines" : "Bill items"}</strong><span>New row at top</span></div>
+            <div id="items">${items.map(itemMarkup).join("")}</div>
+            <button class="secondary wide" data-action="add-item">＋ Add Product</button>
+            <section class="card" style="margin-top:11px">
+                <div class="section-heading" style="margin-top:0"><strong>Summary</strong><span>Discounts not used</span></div>
+                <div class="totals"><div class="total-line"><span>Subtotal</span><strong id="subtotal">${currency(itemsTotal(items))}</strong></div><div class="total-line grand-total"><span>${quotation ? "Quotation total" : "Bill total"}</span><strong id="grandTotal">${currency(itemsTotal(items))}</strong></div></div>
+                <div class="amount-words"><span>AMOUNT IN WORDS</span><strong id="words">Amount shown in taka</strong></div>
+            </section>
+            <button class="primary wide" data-action="save">${existing ? "Update" : "Save"} ${quotation ? "quotation" : "bill"}</button>`;
+        updateEditorTotals();
+    }
+    function itemMarkup(item, index) {
+        return `<article class="card item-card" data-item>
+            <div class="item-head"><span>SL. ${String(documentItems().length - index).padStart(2, "0")}</span><button class="remove-row" data-action="remove-item" aria-label="Remove item" type="button">×</button></div>
+            <label class="field"><span>Description *</span><input data-field="description" maxlength="180" value="${esc(item.description)}" placeholder="Item description"></label>
+            <label class="field"><span>Brand / Origin</span><input data-field="brand" maxlength="120" value="${esc(item.brand)}" placeholder="Brand / Origin"></label>
+            <div class="item-grid">
+                <label class="field"><span>Quantity *</span><input data-field="quantity" type="number" min="0" step="0.01" value="${esc(item.quantity)}" placeholder="0"></label>
+                <label class="field"><span>Unit</span><select data-field="unit">${["Pcs", "Set", "Ltr", "Dzn", "Kg"].map(unit => `<option${item.unit === unit ? " selected" : ""}>${unit}</option>`).join("")}</select></label>
+                <label class="field"><span>Rate (৳) *</span><input data-field="price" type="number" min="0" step="0.01" value="${esc(item.price)}" placeholder="0.00"></label>
+                <div class="field"><span>Line total</span><div class="line-total" data-line-total>${currency((Number(item.quantity) || 0) * (Number(item.price) || 0))}</div></div>
+            </div>
+        </article>`;
+    }
+    function documentItems() { return Array.from(document.querySelectorAll("[data-item]")); }
+    function readItems() {
+        return documentItems().map(card => {
+            const value = name => card.querySelector(`[data-field="${name}"]`).value.trim();
+            return { description: value("description"), brand: value("brand"), quantity: Number(value("quantity")) || 0, unit: value("unit"), price: Number(value("price")) || 0 };
+        });
+    }
+    function itemsTotal(items) { return items.reduce((sum, item) => sum + Math.round((Number(item.quantity) || 0) * (Number(item.price) || 0) * 100) / 100, 0); }
+    function updateEditorTotals() {
+        if (screen !== "editor") return;
+        const items = readItems();
+        documentItems().forEach((card, index) => {
+            card.querySelector(".item-head span").textContent = `SL. ${String(items.length - index).padStart(2, "0")}`;
+            card.querySelector("[data-line-total]").textContent = currency(items[index].quantity * items[index].price);
+        });
+        const amount = itemsTotal(items);
+        const subtotal = document.getElementById("subtotal");
+        const grandTotal = document.getElementById("grandTotal");
+        if (subtotal) subtotal.textContent = currency(amount);
+        if (grandTotal) grandTotal.textContent = currency(amount);
+        const words = document.getElementById("words");
+        if (words) words.textContent = amount === 0 ? "Zero Taka Only" : `${currency(amount).replace("৳ ", "")} Taka Only`;
+    }
+    function renderDetail() {
+        const document = findDocument(selectedId);
+        if (!document) { screen = "list"; render(); return; }
+        const quotation = document.type === "quotation";
+        const challan = challanPreview && !quotation;
+        appContent.innerHTML = `<div class="toolbar"><div><div class="page-kicker">SAVED DOCUMENT</div><h1 class="page-heading" style="margin-bottom:0">${quotation ? "Price quotation" : "Bill"} #${esc(document.number)}</h1></div><button class="secondary" data-action="edit" data-id="${document.id}">Edit</button></div>
+            <p class="subheading">${esc(document.customer)} · ${dateLabel(document.date)}</p>
+            ${documentPreview(document, challan)}
+            ${!quotation ? `<button class="secondary wide" style="margin-top:10px" data-action="toggle-challan">${challan ? "Show bill preview" : "Preview delivery challan"}</button>` : ""}
+            <div class="section-heading"><strong>Document actions</strong><span>Saved locally</span></div>
+            <button class="primary wide" data-action="pdf" data-id="${document.id}">Download ${quotation ? "quotation" : "bill"} PDF</button>
+            <div class="action-row" style="margin-top:8px"><button class="secondary" data-action="print" data-id="${document.id}">Print ${quotation ? "quotation" : "bill"}</button>${!quotation ? `<button class="secondary" data-action="challan-pdf" data-id="${document.id}">Download challan PDF</button>` : ""}</div>
+            ${!quotation ? `<button class="secondary wide" style="margin-top:8px" data-action="challan-print" data-id="${document.id}">Print challan</button>` : ""}
+            <button class="danger wide" style="margin-top:8px" data-action="delete" data-id="${document.id}">Delete document</button>`;
+    }
+    function documentPreview(document, challan) {
+        const quotation = document.type === "quotation";
+        const addressParts = [document.address, document.indent ? `Indend No : ${document.indent}` : "", document.po ? `PO: ${document.po}` : ""].filter(Boolean);
+        const items = document.items.slice(0, rowsPerPage).map((item, index) => {
+            const top = `${((rowStart + rowHeight * index) / pageHeight) * 100}%`;
+            const description = `${item.description}${item.brand ? ` - ${item.brand}` : ""}`;
+            const quantity = Number(item.quantity || 0).toLocaleString("en-US", { maximumFractionDigits: 2 });
+            return `<span class="preview-field preview-item-description" style="top:${top}">${esc(description)}</span>
+                <span class="preview-field preview-item-quantity" style="top:${top}">${quantity}</span>
+                ${challan ? "" : `<span class="preview-field preview-item-price" style="top:${top}">${amountText(item.price)}</span>
+                <span class="preview-field preview-item-total" style="top:${top}">${amountText(Number(item.quantity || 0) * Number(item.price || 0))}</span>`}`;
+        }).join("");
+        return `<article class="document-preview">
+            <img src="../assets/bill-template.png" alt="">
+            ${document.number ? `<span class="preview-field preview-number">${esc(document.number)}</span>` : ""}
+            ${quotation || challan ? `<span class="preview-field preview-type">${quotation ? "QUOTATION" : "CHALLAN"}</span>` : ""}
+            <span class="preview-field preview-date-part preview-date-day">${printDate(document.date).split("/")[0]}</span>
+            <span class="preview-field preview-date-part preview-date-month">${printDate(document.date).split("/")[1]}</span>
+            <span class="preview-field preview-date-part preview-date-year">${printDate(document.date).split("/")[2]}</span>
+            <span class="preview-field preview-customer">${esc(document.customer)}</span>
+            <span class="preview-field preview-customer-address">${esc(addressParts.join(", "))}</span>
+            ${items}
+            ${!challan ? `<span class="preview-field preview-total">${amountText(total(document))}</span><span class="preview-field preview-words">${amountWords(total(document))}</span>` : ""}
+        </article>`;
+    }
+    function renderPreview() {
+        const document = findDocument(selectedId);
+        if (!document) { screen = "list"; render(); return; }
+        appContent.innerHTML = `<div class="toolbar"><div><div class="page-kicker">PREVIEW</div><h1 class="page-heading" style="margin-bottom:0">${document.type === "quotation" ? "Price quotation" : challanPreview ? "Delivery challan" : "Bill"}</h1></div><button class="secondary" data-action="back">Back</button></div>
+            ${documentPreview(document, challanPreview)}
+            <button class="primary wide" style="margin-top:12px" data-action="${challanPreview ? "challan-pdf" : "pdf"}" data-id="${document.id}">Download ${challanPreview ? "challan" : document.type === "quotation" ? "quotation" : "bill"} PDF</button>
+            <button class="secondary wide" style="margin-top:8px" data-action="${challanPreview ? "challan-print" : "print"}" data-id="${document.id}">Print document</button>`;
+    }
+    function renderDrawer() {
+        if (!drawerOpen || screen === "login") { overlay.innerHTML = ""; return; }
+        overlay.innerHTML = `<div class="drawer-scrim" data-action="drawer-close"></div><nav class="drawer" aria-label="Main navigation">
+            <div class="drawer-brand">${logo}<div><strong>${esc(projectName)}</strong><small>${esc(companyName)}</small></div></div>
+            <div class="drawer-label">SALES &amp; DOCUMENTS</div>
+            <button class="drawer-link ${activeType === "bill" && screen === "list" ? "active" : ""}" data-action="nav-bill"><span class="drawer-icon">▤</span>Bills &amp; Challans</button>
+            <button class="drawer-link ${activeType === "quotation" && screen === "list" ? "active" : ""}" data-action="nav-quotation"><span class="drawer-icon">▧</span>Price Quotations</button>
+            <div class="drawer-label">CREATE NEW</div>
+            <button class="drawer-link" data-action="new-bill"><span class="drawer-icon">＋</span>New Bill / Challan</button>
+            <button class="drawer-link" data-action="new-quotation"><span class="drawer-icon">＋</span>New Price Quotation</button>
+            <div class="drawer-label">ACCOUNT</div>
+            <button class="drawer-link" data-action="logout"><span class="drawer-icon">↪</span>Log out</button>
+        </nav>`;
+    }
+    function goList(type = activeType) {
+        activeType = type;
+        selectedId = null;
+        challanPreview = false;
+        screen = "list";
+        drawerOpen = false;
+        render();
+    }
+    function openEditor(id = null, type = activeType) {
+        selectedId = id;
+        activeType = id ? findDocument(id)?.type || type : type;
+        screen = "editor";
+        drawerOpen = false;
+        render();
+    }
+    function back() {
+        if (screen === "preview") screen = "detail";
+        else if (screen === "editor" && selectedId) screen = "detail";
+        else goList(activeType);
+        drawerOpen = false;
+        render();
+    }
+    function saveDocument() {
+        const customer = document.getElementById("customer").value.trim();
+        const number = document.getElementById("docNumber").value.trim();
+        const date = document.getElementById("docDate").value;
+        const items = readItems().filter(item => item.description || item.brand || item.quantity || item.price);
+        if (!customer) { document.getElementById("customer").focus(); showToast("Enter the customer or business name."); return; }
+        if (number.length > 20) { document.getElementById("docNumber").focus(); showToast("Document number must be 20 characters or fewer."); return; }
+        if (!date) { document.getElementById("docDate").focus(); showToast("Choose a document date."); return; }
+        if (!items.length || items.some(item => !item.description || item.quantity <= 0 || item.price < 0)) {
+            showToast("Add a description, positive quantity and valid rate for each item."); return;
+        }
+        const data = {
+            number, customer, date, address: document.getElementById("address").value.trim(),
+            indent: document.getElementById("indent").value.trim(), po: document.getElementById("po").value.trim(), items
+        };
+        if (selectedId) Object.assign(findDocument(selectedId), data);
+        else {
+            const record = { id: ++nextId, type: activeType, number, ...data };
+            documents.unshift(record);
+            selectedId = record.id;
+        }
+        screen = "detail";
+        render();
+        showToast("Document saved in this mockup.");
+    }
+    appHeader.addEventListener("click", event => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+        if (button.dataset.action === "drawer") { drawerOpen = true; renderDrawer(); }
+        if (button.dataset.action === "back") back();
+    });
+    appContent.addEventListener("input", event => {
+        if (event.target.closest("[data-item]")) updateEditorTotals();
+    });
+    appContent.addEventListener("change", event => {
+        if (event.target.closest("[data-item]")) updateEditorTotals();
+    });
+    appContent.addEventListener("click", event => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+        const action = button.dataset.action;
+        if (action === "new") openEditor(null, activeType);
+        else if (action === "filter") {
+            filters = {
+                search: document.getElementById("searchInput").value.trim(),
+                from: document.getElementById("fromDate").value,
+                to: document.getElementById("toDate").value
+            };
+            renderList();
+        } else if (action === "reset") { filters = { search: "", from: "", to: "" }; render(); }
+        else if (action === "view") { selectedId = Number(button.dataset.id); screen = "detail"; challanPreview = false; render(); }
+        else if (action === "edit") openEditor(Number(button.dataset.id), activeType);
+        else if (action === "add-item") {
+            const container = document.getElementById("items");
+            const element = document.createElement("div");
+            element.innerHTML = itemMarkup({ description: "", brand: "", quantity: "", unit: "Pcs", price: "" }, 0);
+            container.prepend(element.firstElementChild);
+            updateEditorTotals();
+            container.querySelector("[data-item] [data-field=description]").focus();
+        } else if (action === "remove-item") {
+            const rows = documentItems();
+            if (rows.length === 1) showToast("Keep at least one product row.");
+            else { button.closest("[data-item]").remove(); updateEditorTotals(); }
+        } else if (action === "save") saveDocument();
+        else if (action === "back") back();
+        else if (action === "toggle-challan") { challanPreview = !challanPreview; render(); }
+        else if (["pdf", "print", "challan-pdf", "challan-print"].includes(action)) {
+            selectedId = Number(button.dataset.id || selectedId);
+            challanPreview = action.startsWith("challan");
+            screen = "preview";
+            render();
+            showToast(action.includes("print") ? "Print preview opened." : "PDF preview ready.");
+        } else if (action === "delete") {
+            const index = documents.findIndex(document => document.id === Number(button.dataset.id));
+            if (index >= 0) documents.splice(index, 1);
+            goList(activeType);
+            showToast("Document deleted from this mockup.");
+        } else if (action === "login") {
+            screen = "list";
+            render();
+            showToast("Demo sign-in complete.");
+        }
+    });
+    overlay.addEventListener("click", event => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+        const action = button.dataset.action;
+        if (action === "drawer-close") { drawerOpen = false; renderDrawer(); }
+        else if (action === "nav-bill") goList("bill");
+        else if (action === "nav-quotation") goList("quotation");
+        else if (action === "new-bill") openEditor(null, "bill");
+        else if (action === "new-quotation") openEditor(null, "quotation");
+        else if (action === "logout") { drawerOpen = false; screen = "login"; render(); }
+    });
+    render();
+})();
+</script>
+</body>
+</html>
